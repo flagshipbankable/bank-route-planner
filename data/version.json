@@ -1,17 +1,17 @@
 {
- "version": "2026-12-31-3",
- "branches": 2350,
- "towns": 353,
- "creditUnions": 639,
- "checkLocation": 112,
+ "version": "2026-12-31-5",
+ "branches": 2277,
+ "towns": 355,
+ "creditUnions": 568,
+ "checkLocation": 51,
  "sources": {
   "banks": "2026-12-25",
   "creditUnions": "2026-09",
   "roads": "OpenStreetMap",
   "accuracy": {
-   "time": 4.4,
-   "miles": 1,
-   "drives": 12
+   "time": 4.1,
+   "miles": 0.9,
+   "drives": 17
   }
  },
  "files": [

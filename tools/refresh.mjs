@@ -72,8 +72,10 @@ async function creditUnions() {
     const rows = parseCsv(execFileSync('unzip', ['-p', zip, file], { encoding: 'latin1', maxBuffer: 1 << 28 }));
     const head = rows[0].map((h) => h.trim().toLowerCase());
     const col = (n) => { const i = head.indexOf(n.toLowerCase()); if (i < 0) throw new Error(`NCUA file is missing ${n}`); return i; };
-    const c = { num: col('CU_NUMBER'), site: col('SiteId'), name: col('CU_NAME'), type: col('SiteTypeName'), addr: col('PhysicalAddressLine1'), city: col('PhysicalAddressCity'), state: col('PhysicalAddressStateCode'), zip: col('PhysicalAddressPostalCode'), county: col('PhysicalAddressCountyName') };
+    const c = { num: col('CU_NUMBER'), site: col('SiteId'), name: col('CU_NAME'), type: col('SiteTypeName'), addr: col('PhysicalAddressLine1'), city: col('PhysicalAddressCity'), state: col('PhysicalAddressStateCode'), zip: col('PhysicalAddressPostalCode'), county: head.indexOf('physicaladdresscountyname'), phone: head.indexOf('phonenumber') };
+    console.log(`  NCUA columns: ${head.join(', ')}`);
     const mine = rows.slice(1).filter((x) => (x[c.state] || '').trim() === 'IN');
+    console.log(`  first row: ${JSON.stringify(mine[0])}`);
     const types = {};
     mine.forEach((x) => { types[x[c.type]] = (types[x[c.type]] || 0) + 1; });
     say(`NCUA ${ym}: ${mine.length} Indiana sites ${JSON.stringify(types)}`);
@@ -82,7 +84,7 @@ async function creditUnions() {
     const list = [];
     for (const x of mine) {
       if (!/^\s*\d/.test(x[c.addr]) ) continue;
-      const b = { id: `c${x[c.num].trim()}-${x[c.site].trim()}`, name: creditUnionName(x[c.name]), addr: streetCase(x[c.addr]), city: cityName(x[c.city]), zip: x[c.zip].trim(), county: x[c.county].trim(), lat: 0, lon: 0, cu: true };
+      const b = { id: `c${x[c.num].trim()}-${x[c.site].trim()}`, name: creditUnionName(x[c.name]), addr: streetCase(x[c.addr]), city: cityName(x[c.city]), zip: x[c.zip].trim(), county: c.county < 0 ? '' : x[c.county].trim(), lat: 0, lon: 0, cu: true };
       const key = `${b.name}|${b.addr}|${b.zip.slice(0, 5)}`.toLowerCase();
       if (seen.has(key)) continue;
       seen.add(key);

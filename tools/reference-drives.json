@@ -1,15 +1,17 @@
 {
   "about": "Real drives from the office, read from Google Maps (Dec 30, 2026, evening) and Apple Maps on an iPhone. Used to check the road times. Stops are [lat, lon].",
   "drives": [
-    { "name": "Greenfield, first stop (Google)", "stops": [[39.81504, -85.76897]], "minutes": 25, "miles": 16.6 },
-    { "name": "Greenfield, 8 stops (Google+Apple)", "stops": [[39.81504, -85.76897], [39.81457, -85.76782], [39.81356, -85.76901], [39.81332, -85.77085], [39.81085, -85.77053], [39.80498, -85.7689], [39.80062, -85.77083], [39.81074, -85.77419]], "minutes": 46.5, "miles": 20.5 },
-    { "name": "Noblesville (Google)", "stops": [[40.063, -86.041]], "minutes": 31, "miles": 19.8 },
-    { "name": "Downtown Indianapolis (both)", "stops": [[39.77, -86.142]], "minutes": 36.5, "miles": 37.8 },
-    { "name": "Rushville (Google)", "stops": [[39.6092, -85.4464]], "minutes": 54, "miles": 41.9 },
-    { "name": "Richmond (Google)", "stops": [[39.831, -84.892]], "minutes": 66, "miles": 58.7 },
-    { "name": "Lafayette (Google)", "stops": [[40.377, -86.872]], "minutes": 81, "miles": 84.0 },
-    { "name": "Fowler (Google)", "stops": [[40.626, -87.309]], "minutes": 106, "miles": 116 },
-    { "name": "Terre Haute (both)", "stops": [[39.468, -87.387]], "minutes": 105.5, "miles": 113.5 },
-    { "name": "Evansville (Google)", "stops": [[37.999, -87.568]], "minutes": 184, "miles": 202 }
+    {"name": "Greenfield, first stop (Google)", "stops": [[39.81504, -85.76897]], "minutes": 25, "miles": 16.6},
+    {"name": "Greenfield, 8 stops (Google+Apple)", "stops": [[39.81504, -85.76897], [39.81457, -85.76782], [39.81356, -85.76901], [39.81332, -85.77085], [39.81085, -85.77053], [39.80498, -85.7689], [39.80062, -85.77083], [39.81074, -85.77419]], "minutes": 46.5, "miles": 20.5},
+    {"name": "Noblesville (Google)", "stops": [[40.063, -86.041]], "minutes": 31, "miles": 19.8},
+    {"name": "Downtown Indianapolis (both)", "stops": [[39.77, -86.142]], "minutes": 36.5, "miles": 37.8},
+    {"name": "Rushville (Google)", "stops": [[39.6092, -85.4464]], "minutes": 54, "miles": 41.9},
+    {"name": "Richmond (Google)", "stops": [[39.831, -84.892]], "minutes": 66, "miles": 58.7},
+    {"name": "Lafayette (Google)", "stops": [[40.377, -86.872]], "minutes": 81, "miles": 84.0},
+    {"name": "Fowler (Google)", "stops": [[40.626, -87.309]], "minutes": 106, "miles": 116},
+    {"name": "Terre Haute (both)", "stops": [[39.468, -87.387]], "minutes": 105.5, "miles": 113.5},
+    {"name": "Evansville (Google)", "stops": [[37.999, -87.568]], "minutes": 184, "miles": 202},
+    {"name": "Marion (Google)", "stops": [[40.55816, -85.65824]], "minutes": 48, "miles": 48.3},
+    {"name": "Fort Wayne (Google)", "stops": [[41.0793, -85.1394]], "minutes": 86, "miles": 88.0}
   ]
 }

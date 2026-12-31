@@ -30,6 +30,14 @@ jobs:
           mkdir -p "$RUNNER_TEMP/osm"
           curl -fsSL --retry 5 --retry-delay 20 -o "$RUNNER_TEMP/osm/in.osm.pbf" https://download.geofabrik.de/north-america/us/indiana-latest.osm.pbf
           ls -lh "$RUNNER_TEMP/osm"
+      - name: Pull out addresses
+        run: |
+          sudo apt-get install -y -q osmium-tool > /dev/null
+          cd "$RUNNER_TEMP/osm"
+          osmium tags-filter -q in.osm.pbf nwr/addr:housenumber -o addr.osm.pbf
+          osmium export -f geojsonseq addr.osm.pbf -o addr.geojsonseq 2> /dev/null
+          rm addr.osm.pbf; wc -l addr.geojsonseq
+          echo "OSM_ADDRESSES=$RUNNER_TEMP/osm/addr.geojsonseq" >> "$GITHUB_ENV"
       - name: Prepare road times
         run: |
           D="docker run --rm -v $RUNNER_TEMP/osm:/data $OSRM_IMAGE"

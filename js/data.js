@@ -74,7 +74,7 @@ export function setData(list, map, bins, info) {
   const colors = Object.fromEntries(map.regions.map((r) => [r.n, r.c]));
   DATA.color = colors;
   DATA.towns = list.towns.map(([n, r, k, la, lo, first, count, hub], i) => ({ i, n, r: list.regions[r], k, la, lo, first, total: count, hub }));
-  DATA.branches = list.branches.map(([id, name, addr, city, zip, county, la, lo, bits], i) => ({ i, id, name, addr, city, zip, county, la, lo, cu: bits & 1, z: bits & 2 ? 60 : 0, approx: !!(bits & 4), t: null, at: 0 }));
+  DATA.branches = list.branches.map(([id, name, addr, city, zip, county, la, lo, bits, phone = ''], i) => ({ i, id, name, addr, city, zip, county, la, lo, cu: bits & 1, z: bits & 2 ? 60 : 0, approx: !!(bits & 4), phone, t: null, at: 0 }));
   roads.clear();
   const seen = {};
   for (const t of DATA.towns) {

@@ -3,7 +3,7 @@
 
 // ---- Names
 
-const LEGAL = /,?\s*(national association|n\.?\s?a\.?|association|incorporated|inc\.?|f\.?s\.?b\.?|ssb)\s*$/i;
+const LEGAL = /(,\s*|\s+)(national association|n\.?\s?a\.?|association|incorporated|inc\.?|co\.?|f\.?s\.?b\.?|ssb)\s*$/i;
 const NICE = [
   [/^jpmorgan chase/i, 'Chase'], [/^fifth third/i, 'Fifth Third Bank'], [/^pnc bank/i, 'PNC Bank'],
   [/^the huntington/i, 'Huntington Bank'], [/^huntington national/i, 'Huntington Bank'],
@@ -18,16 +18,19 @@ export function bankName(legal) {
   for (const [test, nice] of NICE) if (test.test(raw)) return nice;
   let name = raw;
   while (LEGAL.test(name)) name = name.replace(LEGAL, '');
-  return name.replace(/^the /i, '').replace(/ savings and loan$/i, ' Savings & Loan').replace(/ and trust company$/i, ' & Trust').replace(/,\s*$/, '').trim();
+  return name.replace(/^the /i, '').replace(/ savings and loan$/i, ' Savings & Loan').replace(/,\s*indiana$/i, '').replace(/ (and|&) trust( company)?$/i, ' & Trust').replace(/,\s*$/, '').trim();
 }
 
-const KEEP_UPPER = new Set(['FORUM', 'IU', 'USA', 'AAA', 'UAW', 'IBEW', 'GE', 'GM', 'IMCU', 'TCU', 'NIPSCO', 'STAR', 'BMO', 'PNC', 'MECU', 'KCT', 'ABC', 'IUPUI', 'NW', 'NE', 'SE', 'SW', 'US']);
+const KEEP_UPPER = new Set(['FORUM', 'KEMBA', 'TLCU', 'INOVA', 'IU', 'USA', 'AAA', 'UAW', 'IBEW', 'GE', 'GM', 'IMCU', 'TCU', 'NIPSCO', 'STAR', 'BMO', 'PNC', 'MECU', 'KCT', 'ABC', 'IUPUI', 'NW', 'NE', 'SE', 'SW', 'US']);
 const STREET = new Set(['ST', 'DR', 'RD', 'LN', 'CT', 'PL', 'SQ', 'TRL', 'BLVD', 'PKWY', 'HWY', 'PLZ']);
 const LOWER = new Set(['of', 'and', 'the', 'at', 'for']);
 export function titleCase(text) {
   return String(text || '').replace(/\s+/g, ' ').trim().split(' ').map((w, i) => {
     const bare = w.replace(/[^A-Za-z]/g, '');
     if (KEEP_UPPER.has(bare.toUpperCase()) && bare.length) return w.toUpperCase();
+    if (/^([A-Za-z]\.){2,}$/.test(w)) return w.toUpperCase();
+    if (/^\d+(st|nd|rd|th)$/i.test(w)) return w.toLowerCase();
+    if (/^mt$/i.test(w)) return 'Mt';
     if (/^[A-Z&.]{2,3}$/.test(w) && !/[AEIOUY]/.test(bare) && !STREET.has(bare)) return w;
     const low = w.toLowerCase();
     if (i && LOWER.has(low)) return low;
@@ -35,7 +38,8 @@ export function titleCase(text) {
   }).join(' ');
 }
 export function creditUnionName(name) {
-  const n = titleCase(name).replace(/ (Federal )?Credit Union$/i, '').replace(/ Fcu$/i, '').trim();
+  const n = titleCase(name).replace(/ (Federal )?Credit Union$/i, '').replace(/ Fcu$/i, '').replace(/^Three Rivers$/, '3Rivers').replace(/^Profed$/, 'ProFed').replace(/^Communitywide$/, 'CommunityWide').trim();
+  if (/credit union/i.test(n)) return n;
   return `${n} Credit Union`;
 }
 
@@ -80,7 +84,7 @@ const SUFFIX = { street: 'st', st: 'st', avenue: 'ave', ave: 'ave', av: 'ave', r
 const DIR = { n: 'n', north: 'n', s: 's', south: 's', e: 'e', east: 'e', w: 'w', west: 'w', ne: 'ne', northeast: 'ne', nw: 'nw', northwest: 'nw', se: 'se', southeast: 'se', sw: 'sw', southwest: 'sw' };
 const ORD = { first: '1st', second: '2nd', third: '3rd', fourth: '4th', fifth: '5th', sixth: '6th', seventh: '7th', eighth: '8th', ninth: '9th', tenth: '10th' };
 export function parseStreet(line) {
-  const words = String(line || '').toLowerCase().replace(/[.,#]/g, ' ').replace(/\b(suite|ste|unit|apt|po box|p o box)\b.*$/, ' ')
+  const words = String(line || '').toLowerCase().replace(/['’]/g, '').replace(/[.,#]/g, ' ').replace(/\b(suite|ste|unit|apt|rm|room|po box|p o box)\b.*$/, ' ').replace(/\b(county|co) (road|rd)\b/g, 'cr').replace(/\bdr (?=martin luther)/, '').replace(/\btheatre\b/g, 'theater').replace(/\blincoln way\b/g, 'lincolnway')
     .replace(/\b(state road|state rd|state route|state highway|state hwy|sr|in-?)(?=\s*\d)/g, 'in ').replace(/\b(us highway|us hwy|us route|u s|us-?)(?=\s*\d)/g, 'us ').replace(/\s+/g, ' ').trim().split(' ');
   const number = /^\d/.test(words[0] || '') ? words.shift().replace(/\D.*$/, '') : '';
   let pre = '';
@@ -91,11 +95,13 @@ export function parseStreet(line) {
   if (words.length > 1 && SUFFIX[words[words.length - 1]]) suffix = SUFFIX[words.pop()];
   return { number, dir: pre || post, name: words.map((w) => ORD[w] || w).join(''), suffix };
 }
-export function sameAddress(asked, matched) {
+export function sameAddress(asked, matched, sameZip = false) {
   const a = parseStreet(asked);
   const b = parseStreet(String(matched).split(',')[0]);
   if (!a.number || a.number !== b.number || a.name !== b.name) return false;
-  if (a.dir !== b.dir) return false;
+  // A street the lookup lists with no direction at all is fine in the same ZIP
+  // code. The opposite direction, or one that wasn't asked for, never is.
+  if (a.dir !== b.dir && !(a.dir && !b.dir && sameZip)) return false;
   return !a.suffix || !b.suffix || a.suffix === b.suffix;
 }
 

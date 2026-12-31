@@ -19,7 +19,7 @@ export function standing(id) {
 }
 
 export async function startContact(b, how, from) {
-  const v = await saveOne('visits', { id: newId(), date: today(), at: null, how, time: '', place: '', phone: (visitsTo(b.id).find((x) => x.phone) || {}).phone || '', branch: branchCopy(b), kind: partnerOf(b.id) ? 'partner' : 'new', first: !visitsTo(b.id).length, who: '', tags: [], talk: '', follow: '', followBy: '', followDone: false, left: [] });
+  const v = await saveOne('visits', { id: newId(), date: today(), at: null, how, time: '', place: '', phone: (visitsTo(b.id).find((x) => x.phone) || {}).phone || b.phone || '', branch: branchCopy(b), kind: partnerOf(b.id) ? 'partner' : 'new', first: !visitsTo(b.id).length, who: '', tags: [], talk: '', follow: '', followBy: '', followDone: false, left: [] });
   go('note', { visit: v.id, from });
 }
 

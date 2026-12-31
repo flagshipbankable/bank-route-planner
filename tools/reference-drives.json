@@ -1,5 +1,5 @@
 {
-  "about": "Real drives from the office, read from Google Maps (Dec 30, 2026, evening) and Apple Maps on an iPhone. Used to check the road times. Stops are [lat, lon].",
+  "about": "Real drives from the office, read from Google Maps (Dec 30, 2026, evening) and Apple Maps on an iPhone. Used to check the road times. Stops are [lat, lon]. Drives marked \"fresh\" were never used for tuning, so they show how well it really does.",
   "drives": [
     {"name": "Greenfield, first stop (Google)", "stops": [[39.81504, -85.76897]], "minutes": 25, "miles": 16.6},
     {"name": "Greenfield, 8 stops (Google+Apple)", "stops": [[39.81504, -85.76897], [39.81457, -85.76782], [39.81356, -85.76901], [39.81332, -85.77085], [39.81085, -85.77053], [39.80498, -85.7689], [39.80062, -85.77083], [39.81074, -85.77419]], "minutes": 46.5, "miles": 20.5},
@@ -12,6 +12,11 @@
     {"name": "Terre Haute (both)", "stops": [[39.468, -87.387]], "minutes": 105.5, "miles": 113.5},
     {"name": "Evansville (Google)", "stops": [[37.999, -87.568]], "minutes": 184, "miles": 202},
     {"name": "Marion (Google)", "stops": [[40.55816, -85.65824]], "minutes": 48, "miles": 48.3},
-    {"name": "Fort Wayne (Google)", "stops": [[41.0793, -85.1394]], "minutes": 86, "miles": 88.0}
+    {"name": "Fort Wayne (Google)", "stops": [[41.0793, -85.1394]], "minutes": 86, "miles": 88.0},
+    {"name": "Kokomo (Google)", "stops": [[40.4864, -86.1336]], "minutes": 66, "miles": 51.8, "fresh": true},
+    {"name": "South Bend (Google)", "stops": [[41.6764, -86.252]], "minutes": 146, "miles": 140, "fresh": true},
+    {"name": "Connersville (Google)", "stops": [[39.6412, -85.1411]], "minutes": 69, "miles": 57.4, "fresh": true},
+    {"name": "Columbus (Google)", "stops": [[39.2014, -85.9214]], "minutes": 74, "miles": 79.6, "fresh": true},
+    {"name": "Marion, 7 stops (Google)", "stops": [[40.55816, -85.65824], [40.55901, -85.66012], [40.56965, -85.67533], [40.5714, -85.67606], [40.57283, -85.67528], [40.57503, -85.6817], [40.57411, -85.68217]], "minutes": 59, "miles": 51.1, "fresh": true}
   ]
 }

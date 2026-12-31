@@ -144,7 +144,7 @@ export function Branch() {
   const b = found || stopIn({ ...copy }).b;
   const places = { partners: 'Partners', plan: 'Plan', trip: 'Trip', day: 'Stops', log: 'Log', today: 'Today' };
   const to = places[S.origin] ? S.origin : 'partners';
-  const phone = (list.find((v) => v.phone) || {}).phone;
+  const phone = (list.find((v) => v.phone) || {}).phone || b.phone;
   const begin = (how) => startContact(b, how, 'branch');
   return html`<main><div class="in"><${Back} to=${() => go(to)}>${places[to]}<//><header class="col tight"><h1>${copy.name}</h1><p class="body" style="font-size: 16px">${placeText(copy)}<br />${copy.region} region, ${duration(b.t.mins)} from the office${b.z ? ', Central Time' : ''}${found ? '' : '. No longer on the bank list'}</p>${b.t.far && html`<p class="farther">Over 2 hours. ${standing(copy.id).text}</p>`}</header>
     ${phone ? html`<a class=${b.t.far ? 'main-btn' : 'btn'} href=${`tel:${phone.replace(/[^\d+]/g, '')}`}>Call ${phone}</a>` : html`<a class="btn" href=${mapsPlace(copy)} target="_blank" rel="noopener">Find the phone number in Maps</a>`}

@@ -166,7 +166,7 @@ export function base() {
   const again = addMonths(date, -SETTINGS.revisitMonths);
   const seen = visitedMap();
   const mine = new Set(D.partners.map((p) => p.branch.id));
-  const open = (b) => (dueIds.has(b.id) ? true : !planned.has(b.id) && !meetings.has(b.id) && !mine.has(b.id) && !(seen.get(b.id) > again));
+  const open = (b) => (dueIds.has(b.id) ? true : !SETTINGS.leaveOut.includes(b.name) && !planned.has(b.id) && !meetings.has(b.id) && !mine.has(b.id) && !(seen.get(b.id) > again));
   const every = DATA.towns.map((t) => {
     const ix = [];
     const d = [];

@@ -33,6 +33,10 @@ export const SETTINGS = {
   nearMinutes: 120,
   giveOrTake: 20,
 
+  // Banks to leave out of suggestions, by name. You can still look them up.
+  // Example: ['Woodforest National Bank']
+  leaveOut: [],
+
   // A branch you've visited comes back into suggestions after this long
   revisitMonths: 12,
 

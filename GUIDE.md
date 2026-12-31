@@ -24,6 +24,7 @@ If you skip step 4, your phone keeps the old copy.
 | Lunch | `lunchAt`, `lunchMinutes` |
 | Your usual trip days | `usualDays` (1 is Monday, 5 is Friday) |
 | How soon a visited branch comes back into suggestions | `revisitMonths` |
+| Banks you never want suggested | `leaveOut` |
 | How early a partner alert shows | `partnerNoticeDays` |
 | The quick buttons on a visit note or a call | `noteTags`, `callTags` |
 | The groups under “What I’m taking” | `takeKinds` |

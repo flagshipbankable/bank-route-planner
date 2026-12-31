@@ -30,8 +30,8 @@ export async function build({ branches, roads, office, sources, out, today }) {
   // Towns: one per city and region. A name used in two regions gets its county added.
   const groups = new Map();
   for (const b of list) { const k = `${b.town}|${b.region}`; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(b); }
-  const byName = new Map();
-  for (const k of groups.keys()) { const n = k.split('|')[0]; byName.set(n, (byName.get(n) || 0) + 1); }
+  const biggest = new Map();
+  for (const [k, bs] of groups) { const n = k.split('|')[0]; if (!biggest.has(n) || groups.get(biggest.get(n)).length < bs.length) biggest.set(n, k); }
   const regions = MAP.regions.map((r) => r.n);
   const towns = [];
   const ordered = [];
@@ -60,7 +60,7 @@ export async function build({ branches, roads, office, sources, out, today }) {
       const name = k.split('|')[0];
       const first = ordered.length + sorted.length;
       sorted.push(...path);
-      towns.push([byName.get(name) > 1 ? `${name} (${county} Co.)` : name, regions.indexOf(region), county, +hub.lat.toFixed(4), +hub.lon.toFixed(4), first, path.length, first + path.indexOf(hub)]);
+      towns.push([biggest.get(name) === k ? name : `${name.replace(/ \(.*/, '')} (${county} Co.)`, regions.indexOf(region), county, +hub.lat.toFixed(4), +hub.lon.toFixed(4), first, path.length, first + path.indexOf(hub)]);
     }
     // Road table for the region: office first, then branches in list order.
     const idx = [0, ...sorted.map((b) => at.get(b))];
@@ -79,7 +79,7 @@ export async function build({ branches, roads, office, sources, out, today }) {
   const data = {
     regions,
     towns,
-    branches: ordered.map((b) => [b.id, b.name, b.addr, b.city, String(b.zip).slice(0, 5), b.county, +b.lat.toFixed(5), +b.lon.toFixed(5), (b.cu ? 1 : 0) | (b.ct ? 2 : 0) | (b.approx ? 4 : 0)]),
+    branches: ordered.map((b) => [b.id, b.name, b.addr, b.city, String(b.zip).slice(0, 5), b.county, +b.lat.toFixed(5), +b.lon.toFixed(5), (b.cu ? 1 : 0) | (b.ct ? 2 : 0) | (b.approx ? 4 : 0), ...(b.phone ? [b.phone] : [])]),
   };
   writeFileSync(`${out}/branches.json`, JSON.stringify(data));
   const version = { version: today, branches: ordered.length, towns: towns.length, creditUnions: ordered.filter((b) => b.cu).length, checkLocation: ordered.filter((b) => b.approx).length, sources, files: ['branches.json', 'map.json', ...files] };

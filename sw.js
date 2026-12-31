@@ -1,7 +1,7 @@
 // Keeps the app's files on the device so it opens with no signal, and
 // announces new versions. Raise VERSION on every change to the app: that's
 // how phones notice an update.
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const CACHE = `routes-app-${VERSION}`;
 const FILES = [
   './', './index.html', './manifest.webmanifest', './settings.js', './css/app.css', './fonts/overpass.woff2',

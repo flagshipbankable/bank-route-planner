@@ -1,0 +1,26 @@
+{
+ "version": "sample-1",
+ "branches": 1781,
+ "towns": 338,
+ "creditUnions": 245,
+ "checkLocation": 16,
+ "sources": {
+  "banks": "Sample",
+  "creditUnions": "Sample",
+  "roads": "Sample"
+ },
+ "files": [
+  "branches.json",
+  "map.json",
+  "roads/aviary.bin",
+  "roads/boilermaker.bin",
+  "roads/brickyard.bin",
+  "roads/crimson.bin",
+  "roads/dunes.bin",
+  "roads/falls.bin",
+  "roads/hamilton.bin",
+  "roads/circle.bin",
+  "roads/fort.bin",
+  "roads/towns.bin"
+ ]
+}

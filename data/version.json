@@ -1,0 +1,31 @@
+{
+ "version": "2026-12-31-3",
+ "branches": 2350,
+ "towns": 353,
+ "creditUnions": 639,
+ "checkLocation": 112,
+ "sources": {
+  "banks": "2026-12-25",
+  "creditUnions": "2026-09",
+  "roads": "OpenStreetMap",
+  "accuracy": {
+   "time": 4.4,
+   "miles": 1,
+   "drives": 12
+  }
+ },
+ "files": [
+  "branches.json",
+  "map.json",
+  "roads/aviary.bin",
+  "roads/boilermaker.bin",
+  "roads/brickyard.bin",
+  "roads/crimson.bin",
+  "roads/dunes.bin",
+  "roads/falls.bin",
+  "roads/hamilton.bin",
+  "roads/circle.bin",
+  "roads/fort.bin",
+  "roads/towns.bin"
+ ]
+}

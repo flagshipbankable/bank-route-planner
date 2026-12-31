@@ -30,34 +30,24 @@ jobs:
           mkdir -p "$RUNNER_TEMP/osm"
           curl -fsSL --retry 5 --retry-delay 20 -o "$RUNNER_TEMP/osm/in.osm.pbf" https://download.geofabrik.de/north-america/us/indiana-latest.osm.pbf
           ls -lh "$RUNNER_TEMP/osm"
-      - name: Prepare road times
+      - name: Compare speeds
         run: |
-          D="docker run --rm -v $RUNNER_TEMP/osm:/data $OSRM_IMAGE"
           cp tools/roads.lua "$RUNNER_TEMP/osm/roads.lua"
-          $D osrm-extract -p /data/roads.lua /data/in.osm.pbf > /tmp/extract.log 2>&1 || { tail -30 /tmp/extract.log; exit 1; }
-          $D osrm-partition /data/in.osrm > /tmp/part.log 2>&1 || { tail -30 /tmp/part.log; exit 1; }
-          $D osrm-customize /data/in.osrm > /tmp/cust.log 2>&1 || { tail -30 /tmp/cust.log; exit 1; }
-          docker run -d --name osrm -p 5000:5000 -v "$RUNNER_TEMP/osm:/data" $OSRM_IMAGE osrm-routed --algorithm mld --max-table-size 1000 /data/in.osrm
-          for i in $(seq 30); do curl -fs "http://127.0.0.1:5000/nearest/v1/driving/-85.7232,40.0392" > /dev/null && break; sleep 2; done
-      - name: Build the bank list
-        run: node tools/refresh.mjs ${{ inputs.roads_only && '--roads-only' || '' }}
-      - name: Test the new list
-        if: ${{ !inputs.roads_only }}
-        run: node --test tests/*.test.mjs
-      - name: Save it
-        if: ${{ !inputs.roads_only }}
-        run: |
-          git config user.name "bank list refresh"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A data tools/last-good
-          if git diff --cached --quiet; then echo "No changes."; else
-            git commit -m "Refresh bank list and road times"
-            git pull --rebase --autostash
-            git push
-          fi
-      - name: Put it on the website
-        if: ${{ !inputs.roads_only }}
-        # A save made by this job doesn't start a website update by itself, so ask for one.
-        run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || echo "The website will update with the next change."
-        env:
-          GH_TOKEN: ${{ github.token }}
+          try() {
+            NAME="$1"; shift
+            E=""; for v in "$@"; do E="$E -e $v"; done
+            D="docker run --rm $E -v $RUNNER_TEMP/osm:/data $OSRM_IMAGE"
+            $D osrm-extract -p /data/roads.lua /data/in.osm.pbf > /tmp/x.log 2>&1 || { tail -30 /tmp/x.log; exit 1; }
+            $D osrm-partition /data/in.osrm > /tmp/x.log 2>&1; $D osrm-customize /data/in.osrm > /tmp/x.log 2>&1
+            docker rm -f osrm > /dev/null 2>&1 || true
+            docker run -d --name osrm -p 5000:5000 -v "$RUNNER_TEMP/osm:/data" $OSRM_IMAGE osrm-routed --algorithm mld --max-table-size 1000 /data/in.osrm > /dev/null
+            for i in $(seq 30); do curl -fs "http://127.0.0.1:5000/nearest/v1/driving/-85.7232,40.0392" > /dev/null && break; sleep 2; done
+            echo "SET $NAME $*"
+            node tools/refresh.mjs --roads-only | grep -E "RAW|Road times"
+          }
+          try base F_MOTORWAY=1.25 F_TRUNK=1.15 F_PRIMARY=1.1 F_SECONDARY=1.1 F_SMALL=1.0
+          try mway F_MOTORWAY=1.30 F_TRUNK=1.15 F_PRIMARY=1.1 F_SECONDARY=1.1 F_SMALL=1.0
+          try trnk F_MOTORWAY=1.25 F_TRUNK=1.05 F_PRIMARY=1.1 F_SECONDARY=1.1 F_SMALL=1.0
+          try prim F_MOTORWAY=1.25 F_TRUNK=1.15 F_PRIMARY=1.2 F_SECONDARY=1.1 F_SMALL=1.0
+          try seco F_MOTORWAY=1.25 F_TRUNK=1.15 F_PRIMARY=1.1 F_SECONDARY=1.2 F_SMALL=1.0
+          try smal F_MOTORWAY=1.25 F_TRUNK=1.15 F_PRIMARY=1.1 F_SECONDARY=1.1 F_SMALL=1.15

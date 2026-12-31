@@ -19,12 +19,14 @@ If you skip step 4, your phone keeps the old copy.
 | To change | Edit |
 | --- | --- |
 | When you usually leave and get back | `leave`, `back` |
-| How long a drop-in or a meeting takes | `visitMinutes`, `meetingMinutes` |
+| How long a drop-in takes, and the meeting lengths to choose from | `visitMinutes`, `meetingLengths` |
+| How far is too far for a normal trip | `nearMinutes`, plus `giveOrTake` for the wiggle room |
 | Lunch | `lunchAt`, `lunchMinutes` |
 | Your usual trip days | `usualDays` (1 is Monday, 5 is Friday) |
 | How soon a visited branch comes back into suggestions | `revisitMonths` |
 | How early a partner alert shows | `partnerNoticeDays` |
-| The quick buttons on a note | `noteTags` |
+| The quick buttons on a visit note or a call | `noteTags`, `callTags` |
+| The groups under “What I’m taking” | `takeKinds` |
 
 Colors are at the top of `css/app.css`. Raise the version after changing those too.
 
@@ -58,6 +60,7 @@ Every change can be undone. Open the file on GitHub, tap **History**, open the v
 ## For whoever works on the code next
 
 - `js/engine.js` works out routes, `js/data.js` holds the bank list and road times, `js/state.js` is what the screens ask questions of, `js/screens/` draws them.
+- A "visit" record can also be a phone call, a video call or a halfway meeting (`how`). What you take is on the trip record (`took`), and the saved list is the `kit` preference.
 - `js/store.js` is the only file that saves anything. `js/sync.js` and `js/crypto.js` handle sync.
 - Run `npm test` before publishing. `node tools/make-sample.mjs` makes stand-in data for tests.
 - Times are minutes after midnight on the office clock (Eastern). Twelve counties are on Central Time: each branch has `z`, the minutes to subtract to get its own clock.

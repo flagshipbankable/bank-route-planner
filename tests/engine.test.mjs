@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { load } from './load.mjs';
-import { DATA, road } from '../js/data.js';
+import { DATA, road, townRoad, halfway } from '../js/data.js';
+import { SETTINGS } from '../settings.js';
 import { planner, walk, fitsDay, expand, orderTowns, bestSpot } from '../js/engine.js';
 import { holidays, clock, addMonths, isWorkday, officeNow, addDays } from '../js/dates.js';
 
@@ -47,6 +48,31 @@ test('a due partner is always in the branches picked', () => {
   const p = planner(pool('Aviary', { [t.n]: [t.total - 1] }), { leave: 510, back: 1020 });
   const a = p.ensure(3).find((r) => r.r.some((y) => y.x.t === t));
   assert.ok(a.stops.some((s) => s.b.i === t.first + t.total - 1));
+});
+test('the 2-hour line, with give or take', () => {
+  load('sample');
+  const line = SETTINGS.nearMinutes + SETTINGS.giveOrTake;
+  for (const t of DATA.towns) assert.equal(t.far, townRoad(null, t) > line);
+  const far = DATA.towns.filter((t) => t.far);
+  assert.ok(far.some((t) => t.n === 'Evansville') && !far.some((t) => t.n === 'Terre Haute'));
+});
+test('halfway towns split the drive', () => {
+  load('sample');
+  const b = DATA.branches.find((x) => x.t.n === 'Evansville');
+  const all = townRoad(null, b.t);
+  const spots = halfway(b);
+  assert.equal(spots.length, 4);
+  for (const s of spots) assert.ok(Math.max(s.you, s.them) < all * 0.75, `${s.t.n} isn’t between`);
+});
+test('a set meeting time is kept, and missing it is noticed', () => {
+  load('sample');
+  const bs = DATA.branches.filter((x) => x.t.n === 'Marion').slice(0, 3);
+  const w = walk([{ b: bs[0] }, { b: bs[1], len: 60, time: 660 }, { b: bs[2] }], 510);
+  assert.equal(w.at[1], 660);
+  assert.ok(w.at[2] >= 720 && !w.missed.length);
+  assert.equal(walk([{ b: bs[0] }, { b: bs[1], time: 545 }], 510).missed.length, 1);
+  const c = DATA.branches.find((x) => x.t.n === 'Valparaiso');
+  assert.equal(walk([{ b: c, time: 660 }], 390).at[0], 720);
 });
 test('town order and best spot', () => {
   load('sample');

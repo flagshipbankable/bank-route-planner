@@ -7,9 +7,9 @@ local car = require('car')
 
 local function number(name, usual) return tonumber(os.getenv(name) or '') or usual end
 local faster = {
-  motorway = number('F_MOTORWAY', 1.25), motorway_link = 1.1,
+  motorway = number('F_MOTORWAY', 1.27), motorway_link = 1.1,
   trunk = number('F_TRUNK', 1.15), trunk_link = 1.1,
-  primary = number('F_PRIMARY', 1.1), secondary = number('F_SECONDARY', 1.1),
+  primary = number('F_PRIMARY', 1.2), secondary = number('F_SECONDARY', 1.2),
   tertiary = number('F_SMALL', 1.0), unclassified = number('F_SMALL', 1.0), residential = number('F_SMALL', 1.0),
 }
 

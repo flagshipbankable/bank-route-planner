@@ -1,1 +1,1 @@
-{ "base": 0, "perMinute": 1, "slowMiles": 0, "perSlowMile": 0 }
+{ "base": 1.0, "perMinute": 0.98, "slowMiles": 0, "perSlowMile": 0 }

@@ -1,9 +1,9 @@
 {
- "version": "2026-12-31-5",
- "branches": 2277,
+ "version": "2026-12-31-6",
+ "branches": 2317,
  "towns": 355,
- "creditUnions": 568,
- "checkLocation": 51,
+ "creditUnions": 608,
+ "checkLocation": 53,
  "sources": {
   "banks": "2026-12-25",
   "creditUnions": "2026-09",

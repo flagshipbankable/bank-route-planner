@@ -3,7 +3,7 @@ import { html, Select, Segments } from '../ui.js';
 import { S, D, set, go, focus, visitedMap, plannedIds, today, base, nextUsualDay } from '../state.js';
 import { saveOne } from '../store.js';
 import { DATA } from '../data.js';
-import { MONTHS } from '../dates.js';
+import { MONTHS, duration } from '../dates.js';
 import { SETTINGS } from '../../settings.js';
 
 const at = (la, lo) => [(lo + DATA.map.west) * DATA.map.kx, (DATA.map.north - la) * DATA.map.ky];
@@ -65,6 +65,9 @@ export function StateMap() {
   const total = Object.values(count).reduce((a, x) => a + x.v, 0);
   const fill = (x) => { if (!visited) return x.s; const k = of(x.n); return mix(DATA.color[x.r], k.v ? 0.55 + 0.45 * (k.v / k.n) : 0.2); };
   const n = of(c.n);
+  const towns = DATA.towns.filter((t) => t.k === c.n);
+  const near = towns.length ? Math.min(...towns.map((t) => t.mins)) : 0;
+  const far = towns.length > 0 && towns.every((t) => t.far);
   return html`<main><div class="in"><header class="col" style="gap: 12px"><h1>Where I’ve been</h1><${Segments} label="Map view" value=${S.view} options=${[['v', 'Visited'], ['r', 'Regions']]} onPick=${(v) => set({ view: v })} /></header>
     <svg class="state" viewBox=${`0 0 1000 ${DATA.map.h}`} role="img" aria-label="Map of Indiana’s 92 counties in nine regions. Pick a county from the menu below for details.">
       ${DATA.map.counties.map((x) => html`<path key=${x.n} d=${x.d} fill=${fill(x)} stroke="#fff" stroke-width="2.6" onClick=${() => set({ county: x.n })} />`)}
@@ -73,8 +76,8 @@ export function StateMap() {
       ${DATA.map.regions.map((r) => html`<text key=${r.n} x=${r.x} y=${r.y} text-anchor="middle" font-size="41" font-weight="800" fill="#10231d" stroke="#fff" stroke-width="11" stroke-linejoin="round" paint-order="stroke" pointer-events="none">${r.n}</text>`)}</svg>
     <p class="body" style="text-align: center">${total} of ${DATA.branches.length.toLocaleString('en-US')} branches visited</p>
     <section aria-label="County details" class="card col"><div class="star"><span aria-hidden="true" class="dot" style=${`width: 18px; height: 18px; background: ${DATA.color[c.r]}`}></span><${Select} class="grow" aria="County" value=${c.n} options=${DATA.map.counties.map((x) => ({ v: x.n, l: `${x.n} County` }))} onPick=${(v) => set({ county: v })} /></div>
-      <p class="body">${c.r} region, ${c.p}% rural${c.ct ? ', Central Time' : ''}<br /><b style="color: var(--ink)">${n.v} of ${n.n}</b> branches visited</p>
-      ${n.n > 0 && html`<button type="button" class="main-btn" style="font-size: 17px" onClick=${() => go('plan', { region: c.r, near: c.n, ill: false, sel: 0, more: 0, via: '', want: null, list: null, mode: 'routes' })}>Plan a day in ${c.n} County</button>`}</section></div></main>`;
+      <p class="body">${c.r} region, ${c.p}% rural${c.ct ? ', Central Time' : ''}<br /><b style="color: var(--ink)">${n.v} of ${n.n}</b> branches visited${towns.length ? html`<br />${duration(near)} from the office${far ? ', so plan on calls or meeting halfway' : ''}` : ''}</p>
+      ${n.n > 0 && html`<button type="button" class="main-btn" style="font-size: 17px" onClick=${() => go('plan', { region: c.r, near: c.n, ill: false, sel: 0, more: 0, via: '', want: null, list: null, mode: 'routes', reach: far ? 'far' : 'near', drive: false, town: null })}>${far ? `Reach out in ${c.n} County` : `Plan a day in ${c.n} County`}</button>`}</section></div></main>`;
 }
 
 export function Year() {
@@ -83,8 +86,9 @@ export function Year() {
   const seen = visitedMap();
   const planned = plannedIds();
   const left = {};
-  for (const b of DATA.branches) if (!seen.has(b.id) && !planned.has(b.id)) left[b.t.r] = (left[b.t.r] || 0) + 1;
-  return html`<main><div class="in"><header class="col" style="gap: 8px"><h1>Year plan</h1><p class="body">Each month’s region comes up first when you plan a day. Change any month, any time.</p></header>
-    <div class="col" style="gap: 8px">${months.map((r, i) => html`<label class="months" key=${i}><b>${MONTHS[i].slice(0, 3)}</b><i aria-hidden="true" style=${`background: ${DATA.color[r]}`}></i><${Select} aria=${MONTHS[i]} value=${r} options=${DATA.regions.map((v) => ({ v, l: v }))} onPick=${(v) => save(i, v)} /><span>${left[r] || 0} branches to go</span></label>`)}</div></div></main>
+  const away = {};
+  for (const b of DATA.branches) if (!seen.has(b.id) && !planned.has(b.id)) { const o = b.t.far ? away : left; o[b.t.r] = (o[b.t.r] || 0) + 1; }
+  return html`<main><div class="in"><header class="col" style="gap: 8px"><h1>Year plan</h1><p class="body">Each month’s region comes up first when you plan a day. Change any month, any time. The numbers are branches you haven’t been to yet.</p></header>
+    <div class="col" style="gap: 8px">${months.map((r, i) => html`<label class="months" key=${i}><b>${MONTHS[i].slice(0, 3)}</b><i aria-hidden="true" style=${`background: ${DATA.color[r]}`}></i><${Select} aria=${MONTHS[i]} value=${r} options=${DATA.regions.map((v) => ({ v, l: v }))} onPick=${(v) => save(i, v)} /><span>${left[r] || 0} within 2 hours${away[r] ? html`<br />${away[r]} farther` : ''}</span></label>`)}</div></div></main>
     <div class="act"><div><button type="button" class="main-btn" onClick=${() => go('plan', { region: null, more: 0, via: '', want: null, list: null })}>Plan a day</button></div></div>`;
 }

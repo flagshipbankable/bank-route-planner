@@ -18,7 +18,7 @@ export const SETTINGS = {
   leave: '8:30',            // when you leave the office
   back: '17:00',            // when you want to be back (24-hour clock)
   visitMinutes: 15,         // a normal drop-in
-  meetingMinutes: 45,       // a longer sit-down
+  meetingLengths: [45, 60], // sit-down meetings, like coffee with a partner
   parkMinutes: 2,           // parking and walking in, for each stop
   lunchAt: '11:30',         // lunch goes in at the first drive after this
   lunchMinutes: 30,
@@ -26,6 +26,12 @@ export const SETTINGS = {
   // Branch hours, in each branch's own local time
   doorsOpen: '9:00',        // no visit is planned before this
   lastVisit: '16:45',       // no visit starts after this
+
+  // Trips in person are for places within about this many minutes of the
+  // office. The "give or take" is how far past that still counts. Anything
+  // farther is listed separately, for calls, video calls and meeting halfway.
+  nearMinutes: 120,
+  giveOrTake: 20,
 
   // A branch you've visited comes back into suggestions after this long
   revisitMonths: 12,
@@ -51,4 +57,8 @@ export const SETTINGS = {
 
   // Quick buttons on a visit note
   noteTags: ['Met the manager', 'Left materials', 'Come back later', 'Not a fit'],
+  callTags: ['Talked with them', 'Left a message', 'Set up a meeting', 'Not a fit'],
+
+  // Groups for what you take on a trip
+  takeKinds: ['Materials', 'Merch', 'Treats', 'Gifts'],
 };

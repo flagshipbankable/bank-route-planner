@@ -97,7 +97,11 @@ export function mapsUrl(stops, end) {
   const to = end === undefined ? via.pop() : mapPlace(end);
   return `https://maps.apple.com/directions?mode=driving${via.map((v) => `&waypoint=${enc(v)}`).join('')}&destination=${enc(to)}`;
 }
-export function calendarUrl({ date, name, leave, back, lines, where }) {
+export function calendarUrl({ date, name, title, leave, back, lines, where }) {
   const at = (m) => `${date.replace(/-/g, '')}T${String(Math.floor(m / 60)).padStart(2, '0')}${String(Math.round(m) % 60).padStart(2, '0')}00`;
-  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${enc(`Bank visits: ${name}`)}&dates=${at(Math.round(leave))}/${at(Math.round(back))}&ctz=America/Indiana/Indianapolis&location=${enc(where)}&details=${enc(lines.join('\n'))}`;
+  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${enc(title || `Bank visits: ${name}`)}&dates=${at(Math.round(leave))}/${at(Math.round(back))}&ctz=America/Indiana/Indianapolis&location=${enc(where)}&details=${enc(lines.join('\n'))}`;
 }
+
+// The branch's page in Apple Maps (its phone number is there), and coffee near a town.
+export const mapsPlace = (b) => `https://maps.apple.com/?q=${enc(b.name)}&address=${enc(`${b.addr}, ${b.city}, IN`)}`;
+export const coffeeNear = (t) => `https://maps.apple.com/?q=coffee&sll=${t.la},${t.lo}&z=13`;

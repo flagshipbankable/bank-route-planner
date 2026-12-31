@@ -6,7 +6,7 @@ const CACHE = `routes-app-${VERSION}`;
 const FILES = [
   './', './index.html', './manifest.webmanifest', './settings.js', './css/app.css', './fonts/overpass.woff2',
   './js/app.js', './js/backup.js', './js/crypto.js', './js/data.js', './js/dates.js', './js/engine.js', './js/state.js', './js/store.js', './js/sw-client.js', './js/sync.js', './js/ui.js', './js/lib/preact.js',
-  './js/screens/home.js', './js/screens/map.js', './js/screens/plan.js', './js/screens/sync.js', './js/screens/trip.js',
+  './js/screens/far.js', './js/screens/home.js', './js/screens/map.js', './js/screens/plan.js', './js/screens/sync.js', './js/screens/take.js', './js/screens/trip.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png',
 ];
 

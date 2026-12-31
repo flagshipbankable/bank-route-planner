@@ -8,11 +8,12 @@ import * as sync from './sync.js';
 import { startServiceWorker, applyUpdate } from './sw-client.js';
 import { Plan, Towns, Day } from './screens/plan.js';
 import { Trip, Note, Branch } from './screens/trip.js';
+import { Take } from './screens/take.js';
 import { StateMap, Year } from './screens/map.js';
 import { Today, Partners, Log, Settings, warmSettings } from './screens/home.js';
 
-const VIEWS = { today: Today, plan: Plan, towns: Towns, day: Day, trip: Trip, note: Note, branch: Branch, partners: Partners, map: StateMap, year: Year, log: Log, settings: Settings };
-const TAB = { today: 'today', trip: 'today', note: 'today', settings: 'today', plan: 'plan', towns: 'plan', day: 'plan', year: 'plan', partners: 'partners', branch: 'partners', map: 'map', log: 'log' };
+const VIEWS = { today: Today, plan: Plan, towns: Towns, day: Day, trip: Trip, take: Take, note: Note, branch: Branch, partners: Partners, map: StateMap, year: Year, log: Log, settings: Settings };
+const TAB = { today: 'today', trip: 'today', take: 'today', note: 'today', settings: 'today', plan: 'plan', towns: 'plan', day: 'plan', year: 'plan', partners: 'partners', branch: 'partners', map: 'map', log: 'log' };
 const line = (d) => html`<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const TABS = [
   ['today', 'Today', line(html`<path d="M12 3v18M5 5h11l3 3-3 3H5z" />`)],

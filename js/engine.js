@@ -11,7 +11,8 @@ const OPEN = toMinutes(S.doorsOpen);
 const LAST = toMinutes(S.lastVisit);
 const LUNCH = toMinutes(S.lunchAt);
 
-// Walks through a day. stops: [{ b: branch, len?: minutes }]. All times come
+// Walks through a day. stops: [{ b: branch, len?: minutes, time?: a set meeting
+// time on that branch's own clock }]. All times come
 // back in office (Eastern) time; subtract b.z for the branch's own clock.
 // start: the branch you're at now, when the day is already under way.
 export function walk(stops, leave, start = null) {
@@ -21,6 +22,7 @@ export function walk(stops, leave, start = null) {
   let drive = 0;
   let lunch = null;
   let late = false;
+  const missed = [];
   const at = [];
   const seg = [];
   const add = (k, m) => { if (m <= 0) return; const l = seg[seg.length - 1]; if (l && l[0] === k) l[1] += m; else seg.push([k, m]); };
@@ -33,6 +35,7 @@ export function walk(stops, leave, start = null) {
     miles += road(from, s.b, true);
     const opens = OPEN + s.b.z;
     if (t < opens) { add('w', opens - t); t = opens; }
+    if (s.time != null) { const set = s.time + s.b.z; if (t < set) { add('w', set - t); t = set; } else if (t > set + 2) missed.push({ i, by: Math.round(t - set) }); }
     if (t - s.b.z > LAST) late = true;
     at.push(t);
     const len = s.len || S.visitMinutes;
@@ -42,7 +45,7 @@ export function walk(stops, leave, start = null) {
   });
   const left = t;
   if (stops.length || start) { const d = road(from, null); t += d; drive += d; miles += road(from, null, true); add('d', d); }
-  return { at, lunch, left, back: t, miles, drive, seg, late };
+  return { at, lunch, left, back: t, miles, drive, seg, late, missed };
 }
 export const fitsDay = (w, o) => w.back <= o.back + 0.5 && !w.late;
 

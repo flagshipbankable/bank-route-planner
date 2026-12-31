@@ -85,6 +85,8 @@ export function setData(list, map, bins, info) {
   for (const r of list.regions) { const t = bins[`roads/${slug(r)}.bin`]; if (t) roads.set(r, { n: Math.sqrt(t.length / 2), t }); }
   const w = bins['roads/towns.bin'];
   wide = w ? { n: Math.sqrt(w.length / 2), t: w } : null;
+  // How far each town is from the office, and whether that's past the usual limit.
+  for (const t of DATA.towns) { t.mins = townRoad(null, t); t.far = t.mins > SETTINGS.nearMinutes + SETTINGS.giveOrTake; }
   DATA.byId = new Map(DATA.branches.map((b) => [b.id, b]));
   DATA.townByName = new Map(DATA.towns.map((t) => [t.n, t]));
   DATA.ready = true;
@@ -113,4 +115,12 @@ function guess(a, b, miles) {
   const h = 7917.6 * Math.asin(Math.sqrt(Math.sin((q.la - p.la) * r / 2) ** 2 + Math.cos(p.la * r) * Math.cos(q.la * r) * Math.sin((q.lo - p.lo) * r / 2) ** 2));
   const d = h * 1.2;
   return miles ? d : Math.max(1, d / (d < 3 ? 20 : d < 25 ? 42 : 55) * 60);
+}
+
+// Good places to meet someone who's too far for a normal trip: towns that
+// split the drive fairly, without sending either of you far off the way.
+export function halfway(b, count = 4) {
+  const all = townRoad(null, b.t);
+  return DATA.towns.filter((t) => t.total >= 3 && t !== b.t).map((t) => { const you = t.mins; const them = townRoad(t, b.t); return { t, you, them, score: Math.max(you, them) + 0.35 * Math.max(0, you + them - all) - Math.min(4, Math.sqrt(t.total)) }; })
+    .sort((x, y) => x.score - y.score).slice(0, count);
 }

@@ -47,6 +47,7 @@ export function streetCase(text) {
   const t = String(text || '').replace(/\s+/g, ' ').replace(/[.,]\s*$/, '').trim();
   const cased = t === t.toUpperCase() ? titleCase(t) : t;
   return cased.replace(/\b(\d+)(ST|ND|RD|TH)\b/gi, (_, a, b) => a + b.toLowerCase())
+    .replace(/\b(RD|DR|ST|AVE|BLVD|LN|CT|PKWY)$/, (w) => w[0] + w.slice(1).toLowerCase()).replace(/(?<=\s)([a-z])(?=[a-z']*(\s|$))/g, (w) => w.toUpperCase())
     .replace(/\bUs\b/g, 'US').replace(/\b(Street)\b/g, 'St').replace(/\b(Avenue)\b/g, 'Ave').replace(/\b(Road)\b/g, 'Rd')
     .replace(/\b(Drive)\b/g, 'Dr').replace(/\b(Boulevard)\b/g, 'Blvd').replace(/\b(Highway)\b/g, 'Hwy').replace(/\b(Parkway)\b/g, 'Pkwy').replace(/\b(Lane)\b/g, 'Ln')
     .replace(/^(\d+)\s+(North|South|East|West)\s+(?=\S)/i, (_, n, d) => `${n} ${d[0].toUpperCase()} `);

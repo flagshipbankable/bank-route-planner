@@ -75,11 +75,22 @@ async function creditUnions() {
     const rows = parseCsv(execFileSync('unzip', ['-p', zip, file], { encoding: 'latin1', maxBuffer: 1 << 28 }));
     const head = rows[0].map((h) => h.trim().toLowerCase());
     const col = (n) => { const i = head.indexOf(n.toLowerCase()); if (i < 0) throw new Error(`NCUA file is missing ${n}`); return i; };
-    const c = { num: col('CU_NUMBER'), site: col('SiteId'), name: col('CU_NAME'), type: col('SiteTypeName'), addr: col('PhysicalAddressLine1'), city: col('PhysicalAddressCity'), state: col('PhysicalAddressStateCode'), zip: col('PhysicalAddressPostalCode'), county: head.findIndex((h) => h.startsWith('physicaladdresscountyname')), phone: head.indexOf('phonenumber'), open: head.indexOf('memberservices') };
+    const c = { num: col('CU_NUMBER'), site: col('SiteId'), name: col('CU_NAME'), type: col('SiteTypeName'), addr: col('PhysicalAddressLine1'), city: col('PhysicalAddressCity'), state: col('PhysicalAddressStateCode'), zip: col('PhysicalAddressPostalCode'), county: head.findIndex((h) => h.startsWith('physicaladdresscountyname')), phone: head.indexOf('phonenumber'), open: head.indexOf('memberservices'), drive: head.indexOf('drivethru'), hours: head.indexOf('hoursofoperation'), atm: head.indexOf('atm'), main: head.indexOf('mainoffice') };
     const every = rows.slice(1).filter((x) => (x[c.state] || '').trim() === 'IN');
-    // Some sites are only backup or back offices. Keep the ones that serve members.
-    const mine = c.open < 0 ? every : every.filter((x) => /^(1|yes|true)$/i.test((x[c.open] || '').trim()));
-    console.log(`  left out ${every.length - mine.length} sites that don't serve members`);
+    // Some sites are only backup or back offices. A credit union's own "no member
+    // services" answer isn't enough by itself, because some answer "no" for every
+    // branch they have. So a site is left out only when something else agrees.
+    const at = (x, i) => (i < 0 ? '' : String(x[i] || '').trim());
+    const yes = (x, i) => /^(1|yes|y|true)$/i.test(at(x, i));
+    const place = (x) => at(x, c.addr).toLowerCase().replace(/[.,]/g, '').split(/\s+/).slice(0, 3).join(' ') + at(x, c.zip).slice(0, 5);
+    const sharing = new Map();
+    every.forEach((x) => { const k = place(x); if (!sharing.has(k)) sharing.set(k, new Set()); sharing.get(k).add(x[c.num]); });
+    const answersYes = new Set(every.filter((x) => yes(x, c.open)).map((x) => x[c.num]));
+    const backOffice = (x) => c.open >= 0 && !yes(x, c.open)
+      && (sharing.get(place(x)).size >= 4 || (answersYes.has(x[c.num]) && !yes(x, c.drive) && !at(x, c.hours)));
+    const mine = every.filter((x) => !backOffice(x));
+    every.filter((x) => c.open >= 0 && !yes(x, c.open)).forEach((x) => console.log(`  ${backOffice(x) ? 'left out' : 'kept    '}: ${x[c.name]} | ${x[c.addr]}, ${x[c.city]} | type ${at(x, c.type)} | main ${at(x, c.main)} | atm ${at(x, c.atm)} | drive ${at(x, c.drive)} | hours ${at(x, c.hours).slice(0, 40)}`));
+    console.log(`  left out ${every.length - mine.length} back-office sites`);
     const types = {};
     mine.forEach((x) => { types[x[c.type]] = (types[x[c.type]] || 0) + 1; });
     say(`NCUA ${ym}: ${mine.length} Indiana sites ${JSON.stringify(types)}`);
